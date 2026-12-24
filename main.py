@@ -1,29 +1,33 @@
-"""The 2 AM Fridge Excuse: one line, under 15 words, from the fridge."""
+"""Write the fridge's 2 AM excuse to entry.txt."""
 
 import os
-from pathlib import Path
 
-# Second pass: a clock time, the bathrobe, and the cake as accomplice.
-# Fourteen words, inside the fifteen word limit.
-LINE = "Curfew was 10. The leftovers left in your bathrobe, and the cake went willingly."
+# The fridge has been preparing this since Tuesday.
+LINE = "2:03 AM log: last popsicle vanished Tuesday. I've rehearsed this apology 400 times."
 
 
-def write_entry() -> None:
-    """Write the line where the judge reads it, guarding each path."""
-    targets = []
-    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if env_dir:
-        targets.append(Path(env_dir) / "entry.txt")
-    targets.append(Path("/output/entry.txt"))
-    targets.append(Path("output/entry.txt"))
-    for target in targets:
+def destinations():
+    paths = []
+    try:
+        paths.append(os.path.join(os.environ["MAKEFUN_OUTPUT_DIR"], "entry.txt"))
+    except Exception:
+        pass
+    paths.append("/output/entry.txt")
+    paths.append(os.path.join(".", "output", "entry.txt"))
+    return paths
+
+
+def main():
+    for path in destinations():
         try:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(LINE + "\n", encoding="utf-8")
-        except OSError:
-            continue
+            directory = os.path.dirname(path)
+            if directory:
+                os.makedirs(directory, exist_ok=True)
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(LINE + "\n")
+        except Exception:
+            pass
 
 
 if __name__ == "__main__":
-    write_entry()
-    print(LINE)
+    main()
