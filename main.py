@@ -1,33 +1,27 @@
-"""Write the fridge's 2 AM excuse to entry.txt."""
+"""Write the fridge excuse line to the output entry file."""
 
 import os
 
-# The fridge has been preparing this since Tuesday.
-LINE = "2:03 AM log: last popsicle vanished Tuesday. I've rehearsed this apology 400 times."
+LINE = "Priya, I gave Sam the last samosa. He says thanks; you kick me shut."
 
 
-def destinations():
-    paths = []
-    try:
-        paths.append(os.path.join(os.environ["MAKEFUN_OUTPUT_DIR"], "entry.txt"))
-    except Exception:
-        pass
-    paths.append("/output/entry.txt")
-    paths.append(os.path.join(".", "output", "entry.txt"))
-    return paths
+def candidate_paths():
+    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if env_dir:
+        yield os.path.join(env_dir, "entry.txt")
+    yield "/output/entry.txt"
+    yield os.path.join(".", "output", "entry.txt")
 
 
-def main():
-    for path in destinations():
+def write_entry():
+    for path in candidate_paths():
         try:
-            directory = os.path.dirname(path)
-            if directory:
-                os.makedirs(directory, exist_ok=True)
-            with open(path, "w", encoding="utf-8") as handle:
-                handle.write(LINE + "\n")
-        except Exception:
-            pass
+            os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(LINE + "\n")
+        except OSError:
+            continue
 
 
 if __name__ == "__main__":
-    main()
+    write_entry()
